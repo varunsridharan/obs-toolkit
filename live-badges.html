@@ -3,400 +3,1969 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LIVE Badge Variants</title>
+  <title>OBS LIVE Badge Variants</title>
   <style>
-    html, body {
-      background: transparent;
-      margin: 0;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      gap: 40px;
-      align-items: flex-start;
+    /* ── Page Shell ──────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f0f0f;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding: 32px 20px;
     }
 
-    /* ─────────────────────────────────────────
-       VARIANT 1: Original (cleaned up)
-       ───────────────────────────────────────── */
-    .v1 {
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 0.85rem;
+      margin-bottom: 48px;
+    }
+
+    /* ── Card Grid ───────────────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+      gap: 28px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-header {
       display: flex;
       align-items: center;
-      background-color: #d80000;
-      color: white;
-      padding: 5px 15px;
-      border-radius: 25px;
-      font-size: 4rem;
-      font-weight: bold;
-      gap: 20px;
-      box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid #2a2a2a;
     }
 
-    .v1 .dot {
-      width: 60px;
-      height: 60px;
-      background: white;
-      border-radius: 50%;
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .card-num {
+      font-size: 0.7rem;
+      color: #444;
+      font-family: monospace;
+    }
+
+    /* ── Preview Area ────────────────────────────────────────────────── */
+    .preview {
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: pulse-icon 2.5s infinite ease-in-out;
+      min-height: 140px;
+      padding: 24px;
+      /* checkerboard = transparent bg simulation */
+      background-image:
+        linear-gradient(45deg, #1e1e1e 25%, transparent 25%),
+        linear-gradient(-45deg, #1e1e1e 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e1e1e 75%),
+        linear-gradient(-45deg, transparent 75%, #1e1e1e 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-color: #161616;
     }
 
-    .v1 .dot::before {
-      content: '';
-      width: 0; height: 0;
-      border-left: 18px solid #d80000;
-      border-top: 12px solid transparent;
-      border-bottom: 12px solid transparent;
-      margin-left: 5px;
+    /* ── Copy Tabs ───────────────────────────────────────────────────── */
+    .copy-section {
+      border-top: 1px solid #2a2a2a;
     }
 
-    @keyframes pulse-icon {
-      0%, 100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(255,255,255,0.5); }
-      50%       { transform: scale(1.05); box-shadow: 0 0 10px 5px rgba(255,255,255,0.4); }
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid #2a2a2a;
     }
 
-    /* ─────────────────────────────────────────
-       VARIANT 2: Glowing dot + clean pill
-       Simple pulsing red dot, minimal design
-       ───────────────────────────────────────── */
-    .v2 {
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      background: none;
+      border: none;
+      color: #555;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+      border-right: 1px solid #2a2a2a;
+    }
+
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn:hover { background: #222; color: #ccc; }
+    .tab-btn.active { background: #222; color: #fff; border-bottom: 2px solid #e00; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .code-block {
+      position: relative;
+      background: #111;
+      font-family: 'Courier New', monospace;
+      font-size: 0.7rem;
+      color: #a0c4ff;
+      padding: 12px 16px;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre;
+      line-height: 1.55;
+      scrollbar-width: thin;
+      scrollbar-color: #333 #111;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+      color: #aaa;
+      font-size: 0.65rem;
+      padding: 3px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover { background: #e00; color: #fff; border-color: #e00; }
+    .copy-btn.copied { background: #1a7a1a; color: #fff; border-color: #1a7a1a; }
+
+    /* ════════════════════════════════════════════════════════════════════
+       BADGE STYLES — each .badge-N scopes all rules for that variant
+       ════════════════════════════════════════════════════════════════════ */
+
+    /* ── 1. Classic Red Pill ─────────────────────────────────────────── */
+    .badge-1 {
       display: inline-flex;
       align-items: center;
       gap: 14px;
-      background: #111;
-      color: white;
-      padding: 10px 28px;
-      border-radius: 50px;
-      font-size: 3.8rem;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      border: 2px solid #333;
-    }
-
-    .v2 .dot {
-      width: 22px;
-      height: 22px;
-      background: #ff2424;
-      border-radius: 50%;
-      animation: glow-dot 1.4s infinite ease-in-out;
-      flex-shrink: 0;
-    }
-
-    @keyframes glow-dot {
-      0%, 100% { box-shadow: 0 0 4px 2px rgba(255,36,36,0.4); transform: scale(1); }
-      50%       { box-shadow: 0 0 14px 6px rgba(255,36,36,0.8); transform: scale(1.2); }
-    }
-
-    /* ─────────────────────────────────────────
-       VARIANT 3: Broadcast / signal rings
-       Expanding ring animation on the dot
-       ───────────────────────────────────────── */
-    .v3 {
-      display: inline-flex;
-      align-items: center;
-      gap: 18px;
-      background: #e00;
-      color: white;
-      padding: 8px 24px 8px 16px;
-      border-radius: 8px;
-      font-size: 4rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-    }
-
-    .v3 .ring-wrap {
-      position: relative;
-      width: 50px;
-      height: 50px;
-      flex-shrink: 0;
-    }
-
-    .v3 .ring-wrap .core {
-      position: absolute;
-      inset: 50%;
-      transform: translate(-50%, -50%);
-      width: 18px;
-      height: 18px;
-      background: white;
-      border-radius: 50%;
-    }
-
-    .v3 .ring-wrap .ring {
-      position: absolute;
-      inset: 0;
-      border: 3px solid rgba(255,255,255,0.85);
-      border-radius: 50%;
-      animation: expand-ring 1.8s infinite ease-out;
-    }
-
-    .v3 .ring-wrap .ring:nth-child(2) { animation-delay: 0.6s; }
-    .v3 .ring-wrap .ring:nth-child(3) { animation-delay: 1.2s; }
-
-    @keyframes expand-ring {
-      0%   { transform: scale(0.3); opacity: 1; }
-      100% { transform: scale(1.5); opacity: 0; }
-    }
-
-    /* ─────────────────────────────────────────
-       VARIANT 4: Neon / cyberpunk style
-       Dark bg, bright neon glow, scanline shimmer
-       ───────────────────────────────────────── */
-    .v4 {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-      background: #0a0a0a;
-      color: #ff2020;
-      padding: 10px 30px;
-      border-radius: 6px;
-      font-size: 4rem;
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      border: 2px solid #ff2020;
-      box-shadow: 0 0 12px #ff2020, inset 0 0 12px rgba(255,32,32,0.08);
-      text-shadow: 0 0 10px #ff2020, 0 0 20px #ff2020;
-      overflow: hidden;
-    }
-
-    .v4::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 3px,
-        rgba(255,32,32,0.03) 3px,
-        rgba(255,32,32,0.03) 4px
-      );
-      pointer-events: none;
-    }
-
-    .v4 .dot {
-      width: 18px;
-      height: 18px;
-      background: #ff2020;
-      border-radius: 50%;
-      box-shadow: 0 0 8px #ff2020, 0 0 18px #ff2020;
-      animation: neon-blink 1.2s infinite;
-    }
-
-    @keyframes neon-blink {
-      0%, 90%, 100% { opacity: 1; }
-      95%            { opacity: 0.15; }
-    }
-
-    /* ─────────────────────────────────────────
-       VARIANT 5: Gradient + shimmer sweep
-       Modern gradient pill with a light sweep
-       ───────────────────────────────────────── */
-    .v5 {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-      background: linear-gradient(135deg, #c0392b 0%, #ff5e5e 50%, #c0392b 100%);
-      background-size: 200% 200%;
-      color: white;
-      padding: 8px 28px;
-      border-radius: 50px;
-      font-size: 4rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      box-shadow: 0 4px 20px rgba(192,57,43,0.6);
-      animation: gradient-shift 3s ease infinite;
-      overflow: hidden;
-    }
-
-    .v5::before {
-      content: '';
-      position: absolute;
-      top: 0; left: -75%;
-      width: 50%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
-      animation: shimmer 2.5s infinite;
-    }
-
-    .v5 .dot {
-      width: 20px;
-      height: 20px;
-      background: white;
-      border-radius: 50%;
-      animation: glow-dot 1.4s infinite ease-in-out;
-      flex-shrink: 0;
-    }
-
-    @keyframes gradient-shift {
-      0%, 100% { background-position: 0% 50%; }
-      50%       { background-position: 100% 50%; }
-    }
-
-    @keyframes shimmer {
-      0%   { left: -75%; }
-      100% { left: 125%; }
-    }
-
-    /* ─────────────────────────────────────────
-       VARIANT 6: Retro / TV broadcast style
-       Bold uppercase, blinking "REC" camera dot
-       ───────────────────────────────────────── */
-    .v6 {
-      display: inline-flex;
-      align-items: center;
-      gap: 0;
-      font-family: 'Courier New', monospace;
-      font-size: 3.6rem;
-      font-weight: 700;
-      overflow: hidden;
-      border-radius: 8px;
-      border: 3px solid #cc0000;
-    }
-
-    .v6 .tag {
-      background: #cc0000;
-      color: white;
+      background: #d80000;
+      color: #fff;
       padding: 8px 20px;
-      letter-spacing: 0.1em;
-      display: flex;
+      border-radius: 50px;
+      font-size: 2.4rem;
+      font-weight: 800;
+      box-shadow: 0 0 18px rgba(255,0,0,0.45);
+    }
+    .badge-1 .icon {
+      width: 42px; height: 42px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      animation: b1-pulse 2.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    .badge-1 .icon::before {
+      content: '';
+      border-left: 13px solid #d80000;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      margin-left: 4px;
+    }
+    @keyframes b1-pulse {
+      0%,100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(255,255,255,.5); }
+      50%      { transform: scale(1.05); box-shadow: 0 0 10px 4px rgba(255,255,255,.35); }
+    }
+
+    /* ── 2. Minimal Dark Pill ────────────────────────────────────────── */
+    .badge-2 {
+      display: inline-flex;
       align-items: center;
       gap: 12px;
-    }
-
-    .v6 .tag .dot {
-      width: 16px;
-      height: 16px;
-      background: white;
-      border-radius: 50%;
-      animation: rec-blink 1s step-start infinite;
-    }
-
-    .v6 .channel {
       background: #111;
-      color: #ccc;
-      padding: 8px 20px;
+      color: #fff;
+      padding: 10px 26px;
+      border-radius: 50px;
+      font-size: 2.4rem;
+      font-weight: 900;
       letter-spacing: 0.08em;
-      font-size: 2.8rem;
+      border: 2px solid #2a2a2a;
+    }
+    .badge-2 .dot {
+      width: 16px; height: 16px;
+      background: #ff2424;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: b2-glow 1.4s ease-in-out infinite;
+    }
+    @keyframes b2-glow {
+      0%,100% { box-shadow: 0 0 4px 2px rgba(255,36,36,.4); transform: scale(1); }
+      50%      { box-shadow: 0 0 12px 5px rgba(255,36,36,.8); transform: scale(1.2); }
     }
 
-    @keyframes rec-blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
+    /* ── 3. Broadcast Rings ──────────────────────────────────────────── */
+    .badge-3 {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      background: #cc0000;
+      color: #fff;
+      padding: 8px 22px 8px 14px;
+      border-radius: 8px;
+      font-size: 2.4rem;
+      font-weight: 800;
+    }
+    .badge-3 .rings {
+      position: relative;
+      width: 40px; height: 40px;
+      flex-shrink: 0;
+    }
+    .badge-3 .rings .core {
+      position: absolute; inset: 50%;
+      transform: translate(-50%,-50%);
+      width: 14px; height: 14px;
+      background: #fff;
+      border-radius: 50%;
+    }
+    .badge-3 .rings .ring {
+      position: absolute; inset: 0;
+      border: 2px solid rgba(255,255,255,.85);
+      border-radius: 50%;
+      animation: b3-ring 1.8s ease-out infinite;
+    }
+    .badge-3 .rings .ring:nth-child(2) { animation-delay: .6s; }
+    .badge-3 .rings .ring:nth-child(3) { animation-delay: 1.2s; }
+    @keyframes b3-ring {
+      0%   { transform: scale(.3); opacity: 1; }
+      100% { transform: scale(1.6); opacity: 0; }
     }
 
-    /* ─────────────────────────────────────────
-       VARIANT 7: Floating pill with drop shadow
-       Soft, rounded, premium feel
-       ───────────────────────────────────────── */
-    .v7 {
+    /* ── 4. Neon Cyberpunk ───────────────────────────────────────────── */
+    .badge-4 {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 14px;
-      background: #e8161a;
-      color: white;
-      padding: 10px 32px;
+      background: #080808;
+      color: #ff2020;
+      padding: 10px 28px;
+      border-radius: 4px;
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      border: 2px solid #ff2020;
+      box-shadow: 0 0 14px #ff2020, inset 0 0 10px rgba(255,32,32,.06);
+      text-shadow: 0 0 8px #ff2020, 0 0 18px #ff2020;
+      overflow: hidden;
+    }
+    .badge-4::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,32,32,.025) 3px,rgba(255,32,32,.025) 4px);
+      pointer-events: none;
+    }
+    .badge-4 .dot {
+      width: 14px; height: 14px;
+      background: #ff2020;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #ff2020, 0 0 16px #ff2020;
+      animation: b4-blink 1.2s infinite;
+    }
+    @keyframes b4-blink {
+      0%,89%,100% { opacity: 1; }
+      93%          { opacity: .1; }
+    }
+
+    /* ── 5. Gradient Shimmer ─────────────────────────────────────────── */
+    .badge-5 {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #b02020 0%, #ff5555 50%, #b02020 100%);
+      background-size: 200% 200%;
+      color: #fff;
+      padding: 8px 26px;
+      border-radius: 50px;
+      font-size: 2.4rem;
+      font-weight: 800;
+      box-shadow: 0 4px 18px rgba(180,40,40,.6);
+      animation: b5-shift 3s ease infinite;
+      overflow: hidden;
+    }
+    .badge-5::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -80%;
+      width: 50%; height: 100%;
+      background: linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+      animation: b5-shimmer 2.4s infinite;
+    }
+    .badge-5 .dot {
+      width: 16px; height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: b2-glow 1.4s ease-in-out infinite;
+    }
+    @keyframes b5-shift {
+      0%,100% { background-position: 0 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+    @keyframes b5-shimmer {
+      0%   { left: -80%; }
+      100% { left: 130%; }
+    }
+
+    /* ── 6. Retro TV ─────────────────────────────────────────────────── */
+    .badge-6 {
+      display: inline-flex;
+      align-items: center;
+      font-family: 'Courier New', monospace;
+      font-size: 2.2rem;
+      font-weight: 700;
+      border: 3px solid #bb0000;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .badge-6 .tag {
+      background: #bb0000;
+      color: #fff;
+      padding: 8px 18px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .badge-6 .tag .dot {
+      width: 12px; height: 12px;
+      background: #fff;
+      border-radius: 50%;
+      animation: b6-blink 1s step-start infinite;
+    }
+    .badge-6 .ch {
+      background: #111; color: #bbb;
+      padding: 8px 18px;
+      font-size: 1.7rem;
+    }
+    @keyframes b6-blink {
+      0%,49% { opacity: 1; }
+      50%,100% { opacity: 0; }
+    }
+
+    /* ── 7. Floating Premium ─────────────────────────────────────────── */
+    .badge-7 {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #e0161a;
+      color: #fff;
+      padding: 10px 30px;
       border-radius: 60px;
-      font-size: 4rem;
+      font-size: 2.4rem;
       font-weight: 800;
       letter-spacing: 0.06em;
-      box-shadow:
-        0 8px 24px rgba(232,22,26,0.55),
-        0 2px 6px rgba(0,0,0,0.3),
-        inset 0 1px 0 rgba(255,255,255,0.2);
-      animation: float 3s ease-in-out infinite;
+      box-shadow: 0 8px 22px rgba(224,22,26,.5), 0 2px 6px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.2);
+      animation: b7-float 3s ease-in-out infinite;
+    }
+    .badge-7 .dot {
+      width: 16px; height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: b2-glow 1.4s ease-in-out infinite;
+    }
+    @keyframes b7-float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
     }
 
-    .v7 .dot {
-      width: 20px;
-      height: 20px;
-      background: white;
+    /* ── 8. Split Pill ───────────────────────────────────────────────── */
+    .badge-8 {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 50px;
+      overflow: hidden;
+      font-size: 2.4rem;
+      font-weight: 900;
+      box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    }
+    .badge-8 .left {
+      background: #e00;
+      color: #fff;
+      padding: 8px 18px 8px 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .badge-8 .left .dot {
+      width: 14px; height: 14px;
+      background: #fff;
       border-radius: 50%;
-      animation: glow-dot 1.4s infinite ease-in-out;
+      animation: b2-glow 1.4s ease-in-out infinite;
+    }
+    .badge-8 .right {
+      background: #1a1a1a;
+      color: #e00;
+      padding: 8px 20px 8px 16px;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── 9. Outline Ghost ────────────────────────────────────────────── */
+    .badge-9 {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      color: #ff4444;
+      padding: 8px 24px;
+      border-radius: 50px;
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      border: 2.5px solid #ff4444;
+      box-shadow: 0 0 10px rgba(255,68,68,.3), inset 0 0 10px rgba(255,68,68,.05);
+    }
+    .badge-9 .dot {
+      width: 14px; height: 14px;
+      background: #ff4444;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: b2-glow 1.4s ease-in-out infinite;
+    }
+
+    /* ── 10. Heartbeat ───────────────────────────────────────────────── */
+    .badge-10 {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: #c00;
+      color: #fff;
+      padding: 8px 24px;
+      border-radius: 10px;
+      font-size: 2.4rem;
+      font-weight: 800;
+      animation: b10-hb 1.2s ease-in-out infinite;
+    }
+    .badge-10 .icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+    @keyframes b10-hb {
+      0%,100% { transform: scale(1); }
+      14%      { transform: scale(1.08); }
+      28%      { transform: scale(1); }
+      42%      { transform: scale(1.05); }
+      56%      { transform: scale(1); }
+    }
+
+    /* ── 11. Typewriter ──────────────────────────────────────────────── */
+    .badge-11 {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #111;
+      color: #ff3333;
+      padding: 8px 24px;
+      border-radius: 6px;
+      font-size: 2.4rem;
+      font-weight: 900;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 0.1em;
+      border: 2px solid #ff3333;
+    }
+    .badge-11 .dot {
+      width: 12px; height: 12px;
+      background: #ff3333;
+      border-radius: 50%;
+      animation: b6-blink 0.8s step-start infinite;
       flex-shrink: 0;
     }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50%       { transform: translateY(-6px); }
+    .badge-11 .text {
+      overflow: hidden;
+      white-space: nowrap;
+      animation: b11-type 2s steps(4,end) infinite;
+      border-right: 3px solid #ff3333;
+    }
+    @keyframes b11-type {
+      0%   { width: 0; }
+      60%  { width: 4.2em; }
+      90%  { width: 4.2em; }
+      100% { width: 0; }
     }
 
-    /* label for demo page only — remove in OBS */
-    .label {
-      font-size: 0.85rem;
-      color: #888;
-      font-family: monospace;
-      margin-bottom: 6px;
+    /* ── 12. Glitch ──────────────────────────────────────────────────── */
+    .badge-12 {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #1a0000;
+      color: #ff0000;
+      padding: 8px 26px;
+      border-radius: 4px;
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      border: 2px solid #ff0000;
+      animation: b12-glitch 3s infinite;
+    }
+    .badge-12 .dot {
+      width: 14px; height: 14px;
+      background: #ff0000;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: b6-blink 0.9s step-start infinite;
+    }
+    @keyframes b12-glitch {
+      0%,92%,100% { transform: none; filter: none; }
+      93%          { transform: skewX(10deg); filter: blur(1px); color: #0ff; border-color: #0ff; }
+      94%          { transform: skewX(-8deg) translateX(4px); filter: none; }
+      95%          { transform: none; color: #ff0; border-color: #ff0; }
+      96%          { transform: skewX(4deg); color: #ff0000; border-color: #ff0000; }
+    }
+
+    /* ── 13. Rainbow ─────────────────────────────────────────────────── */
+    .badge-13-wrap {
+      padding: 3px;
+      border-radius: 50px;
+      background: linear-gradient(90deg,#ff0000,#ff8800,#ffff00,#00ff00,#0088ff,#8800ff,#ff0000);
+      background-size: 300% 100%;
+      animation: b13-rainbow 3s linear infinite;
+    }
+    .badge-13 {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #111;
+      color: #fff;
+      padding: 8px 24px;
+      border-radius: 48px;
+      font-size: 2.4rem;
+      font-weight: 900;
+    }
+    .badge-13 .dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: linear-gradient(90deg,#ff0000,#ff8800,#ffff00,#00ff00,#0088ff,#8800ff);
+      background-size: 300% 100%;
+      animation: b13-rainbow 3s linear infinite, b2-glow-white 1.4s ease-in-out infinite;
+    }
+    @keyframes b13-rainbow {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    @keyframes b2-glow-white {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.25); }
+    }
+
+    /* ── 14. Corner Tag ──────────────────────────────────────────────── */
+    .badge-14 {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #e00;
+      color: #fff;
+      padding: 5px 14px 5px 10px;
+      border-radius: 0 6px 6px 0;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      border-left: 4px solid #fff;
+      box-shadow: 3px 3px 0 #800;
+    }
+    .badge-14 .dot {
+      width: 12px; height: 12px;
+      background: #fff;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: b6-blink 1s step-start infinite;
+    }
+
+    /* ── 15. News Ticker ─────────────────────────────────────────────── */
+    .badge-15 {
+      display: inline-flex;
+      align-items: stretch;
+      font-size: 2rem;
+      font-weight: 700;
+      font-family: 'Arial Black', sans-serif;
+      overflow: hidden;
+      border-radius: 4px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.5);
+    }
+    .badge-15 .live-tag {
+      background: #e00;
+      color: #fff;
+      padding: 8px 16px;
+      display: flex; align-items: center; gap: 8px;
+      letter-spacing: 0.06em;
+    }
+    .badge-15 .live-tag .dot {
+      width: 10px; height: 10px;
+      background: #fff;
+      border-radius: 50%;
+      animation: b6-blink 1s step-start infinite;
+      flex-shrink: 0;
+    }
+    .badge-15 .ticker {
+      background: #111;
+      color: #e0e0e0;
+      padding: 8px 16px;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── 16. Gaming / Esports ────────────────────────────────────────── */
+    .badge-16 {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a0505 100%);
+      color: #ff3333;
+      padding: 10px 28px 10px 20px;
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      border: 1px solid #ff3333;
+      text-shadow: 0 0 8px rgba(255,51,51,.6);
+    }
+    .badge-16 .dot {
+      width: 14px; height: 14px;
+      background: #ff3333;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px #ff3333;
+      animation: b2-glow 1.4s ease-in-out infinite;
+    }
+
+    /* ── 17. Minimal Dot Only ────────────────────────────────────────── */
+    .badge-17 {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+    .badge-17 .dot {
+      width: 12px; height: 12px;
+      background: #ff3333;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: b2-glow 1.4s ease-in-out infinite;
+    }
+
+    /* ── 18. Fire Badge ──────────────────────────────────────────────── */
+    .badge-18 {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #ff9900 0%, #ff3300 50%, #cc0000 100%);
+      color: #fff;
+      padding: 8px 24px;
+      border-radius: 8px;
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 0 20px rgba(255,80,0,.6), 0 4px 12px rgba(0,0,0,.3);
+      animation: b18-fire 1.5s ease-in-out infinite alternate;
+    }
+    .badge-18 .icon { font-size: 2rem; line-height: 1; }
+    @keyframes b18-fire {
+      0%   { box-shadow: 0 0 20px rgba(255,80,0,.6), 0 4px 12px rgba(0,0,0,.3); }
+      100% { box-shadow: 0 0 36px rgba(255,120,0,.9), 0 4px 12px rgba(0,0,0,.3); }
+    }
+
+    /* ── 19. Holographic ─────────────────────────────────────────────── */
+    .badge-19 {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #1a0033, #000d1a, #001a00);
+      color: #fff;
+      padding: 10px 28px;
+      border-radius: 50px;
+      font-size: 2.4rem;
+      font-weight: 800;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    .badge-19::before {
+      content: '';
+      position: absolute; inset: -2px;
+      border-radius: 52px;
+      background: linear-gradient(90deg, #ff0080, #ff8800, #00ffcc, #0080ff, #ff0080);
+      background-size: 300% 100%;
+      z-index: -1;
+      animation: b19-holo 4s linear infinite;
+    }
+    .badge-19::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+      animation: b5-shimmer 2s infinite;
+    }
+    .badge-19 .dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #ff0080, #00ffcc);
+      animation: b19-holo 2s linear infinite, b2-glow-white 1.4s ease-in-out infinite;
+    }
+    @keyframes b19-holo {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    /* ── 20. Breathing Minimal ───────────────────────────────────────── */
+    .badge-20 {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: #fff;
+      color: #111;
+      padding: 8px 26px;
+      border-radius: 50px;
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      box-shadow: 0 0 0 0 rgba(255,255,255,.4);
+      animation: b20-breathe 3s ease-in-out infinite;
+    }
+    .badge-20 .dot {
+      width: 16px; height: 16px;
+      background: #e00;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: b2-glow 1.4s ease-in-out infinite;
+    }
+    @keyframes b20-breathe {
+      0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.3); transform: scale(1); }
+      50%      { box-shadow: 0 0 30px 8px rgba(255,255,255,.15); transform: scale(1.02); }
     }
   </style>
 </head>
 <body>
 
-  <div>
-    <div class="label">Variant 1 — Original (cleaned up)</div>
-    <div class="v1">
-      <div class="dot"></div>
-      <span>LIVE</span>
-    </div>
-  </div>
+<h1>OBS LIVE Badge Variants</h1>
+<p class="subtitle">20 animated badge designs for OBS Studio browser source &mdash; copy HTML, CSS, or JS per variant</p>
 
-  <div>
-    <div class="label">Variant 2 — Minimal dark pill + glowing dot</div>
-    <div class="v2">
-      <div class="dot"></div>
-      <span>LIVE</span>
-    </div>
-  </div>
+<div class="grid" id="grid"></div>
 
-  <div>
-    <div class="label">Variant 3 — Broadcast signal rings</div>
-    <div class="v3">
-      <div class="ring-wrap">
-        <div class="ring"></div>
-        <div class="ring"></div>
-        <div class="ring"></div>
-        <div class="core"></div>
+<script>
+  /* ── Badge definitions ──────────────────────────────────────────────
+     Each entry: { title, html, css, js }
+     html/css are the standalone snippet for that badge only.
+     js is empty string for pure-CSS variants.
+  ──────────────────────────────────────────────────────────────────── */
+  const badges = [
+
+    /* 1 ── Classic Red Pill */
+    {
+      title: "Classic Red Pill",
+      previewHtml: `<div class="badge-1"><div class="icon"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="icon"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: #d80000;
+  color: #fff;
+  padding: 8px 20px;
+  border-radius: 50px;
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 0 18px rgba(255,0,0,0.45);
+}
+
+.live-badge .icon {
+  width: 42px; height: 42px;
+  background: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  animation: pulse 2.4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.live-badge .icon::before {
+  content: '';
+  border-left: 13px solid #d80000;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  margin-left: 4px;
+}
+
+@keyframes pulse {
+  0%,100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(255,255,255,.5); }
+  50%      { transform: scale(1.05); box-shadow: 0 0 10px 4px rgba(255,255,255,.35); }
+}`,
+      js: ``
+    },
+
+    /* 2 ── Minimal Dark Pill */
+    {
+      title: "Minimal Dark Pill",
+      previewHtml: `<div class="badge-2"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #111;
+  color: #fff;
+  padding: 10px 26px;
+  border-radius: 50px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.08em;
+  border: 2px solid #2a2a2a;
+}
+
+.live-badge .dot {
+  width: 16px; height: 16px;
+  background: #ff2424;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 4px 2px rgba(255,36,36,.4); transform: scale(1); }
+  50%      { box-shadow: 0 0 12px 5px rgba(255,36,36,.8); transform: scale(1.2); }
+}`,
+      js: ``
+    },
+
+    /* 3 ── Broadcast Rings */
+    {
+      title: "Broadcast Signal Rings",
+      previewHtml: `<div class="badge-3"><div class="rings"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="core"></div></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="rings">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="core"></div>
+  </div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: #cc0000;
+  color: #fff;
+  padding: 8px 22px 8px 14px;
+  border-radius: 8px;
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-family: Arial, sans-serif;
+}
+
+.live-badge .rings {
+  position: relative;
+  width: 40px; height: 40px;
+  flex-shrink: 0;
+}
+
+.live-badge .rings .core {
+  position: absolute; inset: 50%;
+  transform: translate(-50%,-50%);
+  width: 14px; height: 14px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.live-badge .rings .ring {
+  position: absolute; inset: 0;
+  border: 2px solid rgba(255,255,255,.85);
+  border-radius: 50%;
+  animation: ring 1.8s ease-out infinite;
+}
+
+.live-badge .rings .ring:nth-child(2) { animation-delay: .6s; }
+.live-badge .rings .ring:nth-child(3) { animation-delay: 1.2s; }
+
+@keyframes ring {
+  0%   { transform: scale(.3); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}`,
+      js: ``
+    },
+
+    /* 4 ── Neon Cyberpunk */
+    {
+      title: "Neon Cyberpunk",
+      previewHtml: `<div class="badge-4"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: #080808;
+  color: #ff2020;
+  padding: 10px 28px;
+  border-radius: 4px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.14em;
+  border: 2px solid #ff2020;
+  box-shadow: 0 0 14px #ff2020, inset 0 0 10px rgba(255,32,32,.06);
+  text-shadow: 0 0 8px #ff2020, 0 0 18px #ff2020;
+  overflow: hidden;
+}
+
+.live-badge::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,32,32,.025) 3px,rgba(255,32,32,.025) 4px);
+  pointer-events: none;
+}
+
+.live-badge .dot {
+  width: 14px; height: 14px;
+  background: #ff2020;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #ff2020, 0 0 16px #ff2020;
+  animation: blink 1.2s infinite;
+}
+
+@keyframes blink {
+  0%,89%,100% { opacity: 1; }
+  93%          { opacity: .1; }
+}`,
+      js: ``
+    },
+
+    /* 5 ── Gradient Shimmer */
+    {
+      title: "Gradient Shimmer Pill",
+      previewHtml: `<div class="badge-5"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #b02020 0%, #ff5555 50%, #b02020 100%);
+  background-size: 200% 200%;
+  color: #fff;
+  padding: 8px 26px;
+  border-radius: 50px;
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 4px 18px rgba(180,40,40,.6);
+  animation: shift 3s ease infinite;
+  overflow: hidden;
+}
+
+.live-badge::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -80%;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+  animation: shimmer 2.4s infinite;
+}
+
+.live-badge .dot {
+  width: 16px; height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+@keyframes shift {
+  0%,100% { background-position: 0 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+@keyframes shimmer {
+  0%   { left: -80%; }
+  100% { left: 130%; }
+}
+
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 4px 2px rgba(255,36,36,.4); transform: scale(1); }
+  50%      { box-shadow: 0 0 12px 5px rgba(255,36,36,.8); transform: scale(1.2); }
+}`,
+      js: ``
+    },
+
+    /* 6 ── Retro TV */
+    {
+      title: "Retro TV / REC",
+      previewHtml: `<div class="badge-6"><div class="tag"><div class="dot"></div>LIVE</div><div class="ch">CH 01</div></div>`,
+      html: `<div class="live-badge">
+  <div class="tag">
+    <div class="dot"></div>
+    LIVE
+  </div>
+  <div class="channel">CH 01</div>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Courier New', monospace;
+  font-size: 2.2rem;
+  font-weight: 700;
+  border: 3px solid #bb0000;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.live-badge .tag {
+  background: #bb0000;
+  color: #fff;
+  padding: 8px 18px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.live-badge .tag .dot {
+  width: 12px; height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  animation: blink 1s step-start infinite;
+}
+
+.live-badge .channel {
+  background: #111; color: #bbb;
+  padding: 8px 18px;
+  font-size: 1.7rem;
+}
+
+@keyframes blink {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0; }
+}`,
+      js: ``
+    },
+
+    /* 7 ── Floating Premium */
+    {
+      title: "Floating Premium",
+      previewHtml: `<div class="badge-7"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #e0161a;
+  color: #fff;
+  padding: 10px 30px;
+  border-radius: 60px;
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.06em;
+  box-shadow: 0 8px 22px rgba(224,22,26,.5), 0 2px 6px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.2);
+  animation: float 3s ease-in-out infinite;
+}
+
+.live-badge .dot {
+  width: 16px; height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 4px 2px rgba(255,255,255,.4); transform: scale(1); }
+  50%      { box-shadow: 0 0 12px 5px rgba(255,255,255,.7); transform: scale(1.2); }
+}`,
+      js: ``
+    },
+
+    /* 8 ── Split Pill */
+    {
+      title: "Split Pill",
+      previewHtml: `<div class="badge-8"><div class="left"><div class="dot"></div>LIVE</div><div class="right">NOW</div></div>`,
+      html: `<div class="live-badge">
+  <div class="left">
+    <div class="dot"></div>
+    LIVE
+  </div>
+  <div class="right">NOW</div>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 50px;
+  overflow: hidden;
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+}
+
+.live-badge .left {
+  background: #e00;
+  color: #fff;
+  padding: 8px 18px 8px 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.live-badge .left .dot {
+  width: 14px; height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+.live-badge .right {
+  background: #1a1a1a;
+  color: #e00;
+  padding: 8px 20px 8px 16px;
+  letter-spacing: 0.05em;
+}
+
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 4px 2px rgba(255,36,36,.4); transform: scale(1); }
+  50%      { box-shadow: 0 0 12px 5px rgba(255,36,36,.8); transform: scale(1.2); }
+}`,
+      js: ``
+    },
+
+    /* 9 ── Outline Ghost */
+    {
+      title: "Outline / Ghost",
+      previewHtml: `<div class="badge-9"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  color: #ff4444;
+  padding: 8px 24px;
+  border-radius: 50px;
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.08em;
+  border: 2.5px solid #ff4444;
+  box-shadow: 0 0 10px rgba(255,68,68,.3), inset 0 0 10px rgba(255,68,68,.05);
+}
+
+.live-badge .dot {
+  width: 14px; height: 14px;
+  background: #ff4444;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 4px 2px rgba(255,68,68,.4); transform: scale(1); }
+  50%      { box-shadow: 0 0 12px 5px rgba(255,68,68,.8); transform: scale(1.2); }
+}`,
+      js: ``
+    },
+
+    /* 10 ── Heartbeat */
+    {
+      title: "Heartbeat Pulse",
+      previewHtml: `<div class="badge-10"><span class="icon">&#10084;&#65039;</span><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <span class="icon">&#10084;&#65039;</span>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: #c00;
+  color: #fff;
+  padding: 8px 24px;
+  border-radius: 10px;
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-family: Arial, sans-serif;
+  animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+.live-badge .icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+@keyframes heartbeat {
+  0%,100% { transform: scale(1); }
+  14%      { transform: scale(1.08); }
+  28%      { transform: scale(1); }
+  42%      { transform: scale(1.05); }
+  56%      { transform: scale(1); }
+}`,
+      js: ``
+    },
+
+    /* 11 ── Typewriter */
+    {
+      title: "Typewriter Effect",
+      previewHtml: `<div class="badge-11"><div class="dot"></div><div class="text">LIVE</div></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <div class="text">LIVE</div>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #111;
+  color: #ff3333;
+  padding: 8px 24px;
+  border-radius: 6px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.1em;
+  border: 2px solid #ff3333;
+}
+
+.live-badge .dot {
+  width: 12px; height: 12px;
+  background: #ff3333;
+  border-radius: 50%;
+  animation: blink 0.8s step-start infinite;
+  flex-shrink: 0;
+}
+
+.live-badge .text {
+  overflow: hidden;
+  white-space: nowrap;
+  animation: type 2s steps(4,end) infinite;
+  border-right: 3px solid #ff3333;
+}
+
+@keyframes blink {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0; }
+}
+
+@keyframes type {
+  0%   { width: 0; }
+  60%  { width: 4.2em; }
+  90%  { width: 4.2em; }
+  100% { width: 0; }
+}`,
+      js: ``
+    },
+
+    /* 12 ── Glitch */
+    {
+      title: "Glitch Effect",
+      previewHtml: `<div class="badge-12"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #1a0000;
+  color: #ff0000;
+  padding: 8px 26px;
+  border-radius: 4px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.1em;
+  border: 2px solid #ff0000;
+  animation: glitch 3s infinite;
+}
+
+.live-badge .dot {
+  width: 14px; height: 14px;
+  background: #ff0000;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: blink 0.9s step-start infinite;
+}
+
+@keyframes blink {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0; }
+}
+
+@keyframes glitch {
+  0%,92%,100% { transform: none; filter: none; }
+  93%          { transform: skewX(10deg); filter: blur(1px); color: #0ff; border-color: #0ff; }
+  94%          { transform: skewX(-8deg) translateX(4px); filter: none; }
+  95%          { transform: none; color: #ff0; border-color: #ff0; }
+  96%          { transform: skewX(4deg); color: #ff0000; border-color: #ff0000; }
+}`,
+      js: ``
+    },
+
+    /* 13 ── Rainbow */
+    {
+      title: "Rainbow Border",
+      previewHtml: `<div class="badge-13-wrap"><div class="badge-13"><div class="dot"></div><span>LIVE</span></div></div>`,
+      html: `<div class="live-badge-wrap">
+  <div class="live-badge">
+    <div class="dot"></div>
+    <span>LIVE</span>
+  </div>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge-wrap {
+  padding: 3px;
+  border-radius: 50px;
+  background: linear-gradient(90deg,#ff0000,#ff8800,#ffff00,#00ff00,#0088ff,#8800ff,#ff0000);
+  background-size: 300% 100%;
+  animation: rainbow 3s linear infinite;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #111;
+  color: #fff;
+  padding: 8px 24px;
+  border-radius: 48px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+}
+
+.live-badge .dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(90deg,#ff0000,#ff8800,#ffff00,#00ff00,#0088ff,#8800ff);
+  background-size: 300% 100%;
+  animation: rainbow 3s linear infinite, pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes rainbow {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+@keyframes pulse {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.25); }
+}`,
+      js: ``
+    },
+
+    /* 14 ── Corner Tag */
+    {
+      title: "Corner Tag",
+      previewHtml: `<div class="badge-14"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #e00;
+  color: #fff;
+  padding: 5px 14px 5px 10px;
+  border-radius: 0 6px 6px 0;
+  font-size: 2rem;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.08em;
+  border-left: 4px solid #fff;
+  box-shadow: 3px 3px 0 #800;
+}
+
+.live-badge .dot {
+  width: 12px; height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: blink 1s step-start infinite;
+}
+
+@keyframes blink {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0; }
+}`,
+      js: ``
+    },
+
+    /* 15 ── News Ticker */
+    {
+      title: "News Ticker",
+      previewHtml: `<div class="badge-15"><div class="live-tag"><div class="dot"></div>LIVE</div><div class="ticker">On Air Now</div></div>`,
+      html: `<div class="live-badge">
+  <div class="live-tag">
+    <div class="dot"></div>
+    LIVE
+  </div>
+  <div class="ticker">On Air Now</div>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: stretch;
+  font-size: 2rem;
+  font-weight: 700;
+  font-family: 'Arial Black', sans-serif;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.5);
+}
+
+.live-badge .live-tag {
+  background: #e00;
+  color: #fff;
+  padding: 8px 16px;
+  display: flex; align-items: center; gap: 8px;
+  letter-spacing: 0.06em;
+}
+
+.live-badge .live-tag .dot {
+  width: 10px; height: 10px;
+  background: #fff;
+  border-radius: 50%;
+  animation: blink 1s step-start infinite;
+  flex-shrink: 0;
+}
+
+.live-badge .ticker {
+  background: #111;
+  color: #e0e0e0;
+  padding: 8px 16px;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+@keyframes blink {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0; }
+}`,
+      js: ``
+    },
+
+    /* 16 ── Gaming / Esports */
+    {
+      title: "Gaming / Esports",
+      previewHtml: `<div class="badge-16"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a0505 100%);
+  color: #ff3333;
+  padding: 10px 28px 10px 20px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.12em;
+  clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+  border: 1px solid #ff3333;
+  text-shadow: 0 0 8px rgba(255,51,51,.6);
+}
+
+.live-badge .dot {
+  width: 14px; height: 14px;
+  background: #ff3333;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px #ff3333;
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 4px 2px rgba(255,51,51,.4); transform: scale(1); }
+  50%      { box-shadow: 0 0 12px 5px rgba(255,51,51,.8); transform: scale(1.2); }
+}`,
+      js: ``
+    },
+
+    /* 17 ── Frosted Glass */
+    {
+      title: "Frosted Glass",
+      previewHtml: `<div class="badge-17"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.1em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,.1);
+}
+
+.live-badge .dot {
+  width: 12px; height: 12px;
+  background: #ff3333;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 4px 2px rgba(255,51,51,.4); transform: scale(1); }
+  50%      { box-shadow: 0 0 12px 5px rgba(255,51,51,.8); transform: scale(1.2); }
+}`,
+      js: ``
+    },
+
+    /* 18 ── Fire Badge */
+    {
+      title: "Fire / Hot",
+      previewHtml: `<div class="badge-18"><span class="icon">&#128293;</span><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <span class="icon">&#128293;</span>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(180deg, #ff9900 0%, #ff3300 50%, #cc0000 100%);
+  color: #fff;
+  padding: 8px 24px;
+  border-radius: 8px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.06em;
+  box-shadow: 0 0 20px rgba(255,80,0,.6), 0 4px 12px rgba(0,0,0,.3);
+  animation: fire 1.5s ease-in-out infinite alternate;
+}
+
+.live-badge .icon { font-size: 2rem; line-height: 1; }
+
+@keyframes fire {
+  0%   { box-shadow: 0 0 20px rgba(255,80,0,.6), 0 4px 12px rgba(0,0,0,.3); }
+  100% { box-shadow: 0 0 36px rgba(255,120,0,.9), 0 4px 12px rgba(0,0,0,.3); }
+}`,
+      js: ``
+    },
+
+    /* 19 ── Holographic */
+    {
+      title: "Holographic",
+      previewHtml: `<div class="badge-19"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #1a0033, #000d1a, #001a00);
+  color: #fff;
+  padding: 10px 28px;
+  border-radius: 50px;
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.live-badge::before {
+  content: '';
+  position: absolute; inset: -2px;
+  border-radius: 52px;
+  background: linear-gradient(90deg, #ff0080, #ff8800, #00ffcc, #0080ff, #ff0080);
+  background-size: 300% 100%;
+  z-index: -1;
+  animation: holo 4s linear infinite;
+}
+
+.live-badge::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+  animation: shimmer 2s infinite;
+}
+
+.live-badge .dot {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #ff0080, #00ffcc);
+  animation: holo 2s linear infinite, pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes holo {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@keyframes shimmer {
+  0%   { left: -80%; }
+  100% { left: 130%; }
+}
+
+@keyframes pulse {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.2); }
+}`,
+      js: ``
+    },
+
+    /* 20 ── Breathing Minimal */
+    {
+      title: "Breathing Minimal",
+      previewHtml: `<div class="badge-20"><div class="dot"></div><span>LIVE</span></div>`,
+      html: `<div class="live-badge">
+  <div class="dot"></div>
+  <span>LIVE</span>
+</div>`,
+      css: `body {
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  color: #111;
+  padding: 8px 26px;
+  border-radius: 50px;
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.1em;
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.live-badge .dot {
+  width: 16px; height: 16px;
+  background: #e00;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.3); transform: scale(1); }
+  50%      { box-shadow: 0 0 30px 8px rgba(255,255,255,.15); transform: scale(1.02); }
+}
+
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 4px 2px rgba(220,0,0,.4); transform: scale(1); }
+  50%      { box-shadow: 0 0 12px 5px rgba(220,0,0,.8); transform: scale(1.2); }
+}`,
+      js: ``
+    },
+
+  ];
+
+  /* ── Build cards ──────────────────────────────────────────────────── */
+  const grid = document.getElementById('grid');
+
+  badges.forEach((b, i) => {
+    const n = i + 1;
+    const hasJs = b.js.trim().length > 0;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="card-title">${b.title}</span>
+        <span class="card-num">#${String(n).padStart(2,'0')}</span>
       </div>
-      <span>LIVE</span>
-    </div>
-  </div>
+      <div class="preview">${b.previewHtml}</div>
+      <div class="copy-section">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="html-${n}">HTML</button>
+          <button class="tab-btn" data-tab="css-${n}">CSS</button>
+          ${hasJs ? `<button class="tab-btn" data-tab="js-${n}">JS</button>` : ''}
+        </div>
+        <div class="tab-pane active" id="html-${n}">
+          <div class="code-block"><button class="copy-btn" data-copy="html-${n}-code">Copy</button><span id="html-${n}-code">${escHtml(b.html)}</span></div>
+        </div>
+        <div class="tab-pane" id="css-${n}">
+          <div class="code-block"><button class="copy-btn" data-copy="css-${n}-code">Copy</button><span id="css-${n}-code">${escHtml(b.css)}</span></div>
+        </div>
+        ${hasJs ? `
+        <div class="tab-pane" id="js-${n}">
+          <div class="code-block"><button class="copy-btn" data-copy="js-${n}-code">Copy</button><span id="js-${n}-code">${escHtml(b.js)}</span></div>
+        </div>` : ''}
+      </div>`;
+    grid.appendChild(card);
+  });
 
-  <div>
-    <div class="label">Variant 4 — Neon / cyberpunk</div>
-    <div class="v4">
-      <div class="dot"></div>
-      <span>LIVE</span>
-    </div>
-  </div>
+  /* ── Tab switching ────────────────────────────────────────────────── */
+  document.addEventListener('click', e => {
+    /* tabs */
+    if (e.target.matches('.tab-btn')) {
+      const bar = e.target.closest('.tab-bar');
+      const section = e.target.closest('.copy-section');
+      bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      section.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      const target = document.getElementById(e.target.dataset.tab);
+      if (target) target.classList.add('active');
+    }
 
-  <div>
-    <div class="label">Variant 5 — Gradient shimmer pill</div>
-    <div class="v5">
-      <div class="dot"></div>
-      <span>LIVE</span>
-    </div>
-  </div>
+    /* copy buttons */
+    if (e.target.matches('.copy-btn')) {
+      const id = e.target.dataset.copy;
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.textContent).then(() => {
+        e.target.textContent = 'Copied!';
+        e.target.classList.add('copied');
+        setTimeout(() => {
+          e.target.textContent = 'Copy';
+          e.target.classList.remove('copied');
+        }, 1800);
+      });
+    }
+  });
 
-  <div>
-    <div class="label">Variant 6 — Retro TV / REC style</div>
-    <div class="v6">
-      <div class="tag">
-        <div class="dot"></div>
-        LIVE
-      </div>
-      <div class="channel">CH 01</div>
-    </div>
-  </div>
-
-  <div>
-    <div class="label">Variant 7 — Floating premium pill</div>
-    <div class="v7">
-      <div class="dot"></div>
-      <span>LIVE</span>
-    </div>
-  </div>
-
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
 </body>
 </html>
